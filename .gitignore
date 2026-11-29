@@ -31,3 +31,13 @@ htmlcov/
 
 # Keep the historical local notes after their removal upstream.
 /PRE_README.md
+
+# Local editor settings and reproducible document build artifacts
+.vscode/
+/reports/*.zip
+/project-page/*.zip
+/reports/**/*.aux
+/reports/**/*.log
+/reports/**/*.out
+/reports/**/*.toc
+/reports/**/*.synctex.gz

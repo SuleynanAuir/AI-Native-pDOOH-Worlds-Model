@@ -4,7 +4,7 @@
 
 **A workspace for full-day audience simulation, screen-level investment analysis, and media proposals**
 
-Minghao LI · [t330034027@mail.bnbu.edu.cn](mailto:t330034027@mail.bnbu.edu.cn) (BNBU)
+Minghao LI · [t330034027@mail.bnbu.edu.cn](mailto:t330034027@mail.bnbu.edu.cn) (BNBU) · [![Literature](https://img.shields.io/badge/Literature-PDF-blue)](reports/ai-native-pdooh-report.pdf)
 
 [Business Workflow](#2-four-stage-business-workflow) · [Calculation Methods](#4-core-metrics-and-mathematical-models) · [Deployment](#6-installation-configuration-and-operation) · [APIs and Acceptance](#7-apis-deliverables-and-acceptance)
 
@@ -249,3 +249,8 @@ Before buying, confirm inventory availability, prices, visibility, and purchasab
 | Four-stage UI | [ScreenPlanning.vue](frontend/src/views/ScreenPlanning.vue) |
 
 **License:** root [LICENSE](LICENSE) specifies MIT; historical package metadata contains differing fields. Reconcile these before distribution. Third-party maps, models, data, and brand assets retain their own terms.
+
+## Documentation and Reports
+
+- [Operational handover and technical report](reports/README.md)
+- [Original screen-planning business brief](docs/screen-planning-business-brief.pdf)

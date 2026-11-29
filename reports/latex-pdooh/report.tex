@@ -1,0 +1,187 @@
+% Standalone manuscript following the supplied AIC section structure.
+% The official aic.cls and aic.bst were not supplied; no journal metadata is asserted.
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=18mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,xcolor,enumitem,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{213C35}
+\definecolor{panel}{HTML}{EDF5E8}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{nosep,leftmargin=16pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small AI-Native pDOOH World-Model}
+\fancyhead[R]{\small Technical report}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\clip}{\operatorname{clip}}
+\begin{document}
+\begin{center}
+{\small\color{teal} SYSTEMS AND METHODS \quad | \quad TECHNICAL REPORT}\\[8pt]
+{\LARGE\bfseries\color{ink} AI-Native pDOOH World-Model:}\\[4pt]
+{\Large From Urban Audience Simulation to Screen-Level Investment}\\[10pt]
+{\large Minghao LI}\\[3pt]
+BNBU\\
+\href{mailto:t330034027@mail.bnbu.edu.cn}{t330034027@mail.bnbu.edu.cn}\\[4pt]
+{\small 29 November 2026}
+\end{center}
+\begin{abstract}
+\noindent\textbf{Background:} Programmatic digital out-of-home planning requires geographic inventory, creative context, audience opportunities, and commercial constraints to be assessed together. \textbf{Methods:} This report describes a working system that binds validated inventory and campaign inputs to a full-day simulation batch. Language-model-generated behavioral policies are executed by a local simulator; weighted opportunities are converted into campaign-period impressions and constrained screen-level allocations. \textbf{Results:} A saved 144-screen case provides direct simulation coverage for every screen and creative-response scores for 139 screens. Under a USD~10,000 budget over 30 days, four allocation strategies fund 139 screens and estimate 1.001--1.031 million cumulative opportunities. The integrated plan estimates 1,029,742 opportunities at a weighted CPM of USD~9.71. \textbf{Conclusion:} The implementation connects spatial simulation evidence to inspectable media proposals. Results demonstrate an operational planning workflow, not measured advertising lift, calibrated audience prediction, or proven financial return.
+\end{abstract}
+\textbf{Keywords:} pDOOH; audience simulation; behavioral policies; share of time; budget allocation.
+
+\textbf{Highlights}
+\begin{itemize}
+\item Full-inventory completion checks connect each report to its current campaign inputs.
+\item Explicit duration, currency, fee, and share-of-time calculations support quotation review.
+\item Four investment priorities reuse the same simulation evidence for comparable proposals.
+\end{itemize}
+
+\section{Introduction}
+A media planner must decide which screens to buy, how much budget to assign, and what evidence supports the recommendation. Inventory CPM alone does not describe local viewing conditions; simulated audience interest alone does not produce a purchasable proposal. The practical requirement is a traceable connection between location, creative, observation period, and expenditure. MRC standards distinguish traffic, opportunity-to-see, likelihood-to-see, and audience metrics~\cite{mrc2025}; simulated counts should not be presented as accredited audience measurement.
+
+The implemented workspace provides four stages: inventory preparation, advertising setup, audience simulation, and investment reporting. Its contribution is an integrated decision-support implementation with explicit accounting and batch consistency, rather than a new foundation model. It produces candidate allocations and Excel proposals; it does not execute DSP orders, verify proof-of-play, or settle media purchases.
+
+\section{Related Work}
+Ha and Schmidhuber~\cite{ha2018} describe learned representations of environment dynamics for policy learning. Park et al.~\cite{park2023} use language models, memory, and reflection to construct interactive behavioral agents. Here, ``world-model'' denotes a geographically grounded scenario simulator: model-generated policies are evaluated locally against movement and screen encounters. No learned latent dynamics model or predictive equivalence to those systems is claimed. The application-specific focus is translating simulated opportunities into constrained, auditable pDOOH expenditure. Interview-grounded agents have also been evaluated against individual survey responses~\cite{park2024}; that validation does not transfer to the synthetic population used here. ODD provides guidance for documenting simulation entities, schedules, and submodels~\cite{grimm2020}, while empirical validation remains a separate task~\cite{windrum2007}.
+
+\begin{center}
+\begin{tikzpicture}[box/.style={draw=teal,fill=panel,rounded corners,minimum height=9mm,text width=32mm,align=center,font=\small},node distance=7mm,>={Stealth}]
+\node[box](a){Inventory and\\commercial inputs};
+\node[box,right=of a](b){Creative and\\local context};
+\node[box,right=of b](c){24-hour policy\\simulation};
+\node[box,right=of c](d){Allocation and\\Excel proposal};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\section{Materials and Methods}
+\subsection{Inputs and execution protocol}
+An Excel inventory supplies unique screen identifiers, WGS84 coordinates, venue context, impressions with a defined measurement period, floor CPM, currency, and sale eligibility. Campaign inputs specify creative material, budget, dates, fees, exchange rates, and optional traffic overrides. Duplicate identifiers and invalid commercial records are retained with exclusion reasons rather than silently treated as valid candidates.
+
+A project signature binds inventory, creative, context, and schedule to the simulation batch. Reports require matching completed records and all 24 hourly rounds. Playback at 23:59 does not certify inventory-wide completion.
+
+\subsection{Policy-based local evolution}
+The following rules describe this implementation~\cite{project}, not equations established by the cited agent studies. Let $a$ index a synthetic representative and $t$ an hourly round. For an encounter with line of sight and available viewing time $\tau_{a,t}>0$, the implemented notice probability is
+\begin{equation}
+p_{a,t}=\clip_{[0,1]}\!\left[\frac{p_a\min(1,\tau_{a,t}/5)}{1+f_a n_{a,t}}+\beta_a q_{a,t}\right].
+\label{eq:policy}
+\end{equation}
+Here $p_a$ is baseline attention, $f_a$ fatigue, $n_{a,t}$ prior noticed encounters, $q_{a,t}$ the preceding-round peer attention fraction, and $\beta_a$ peer influence. The five-second factor normalizes viewing time; invisible encounters are excluded. Policies are model-generated, with movement and decisions evaluated locally. Fixed policies, scenes, and seeds support repeatability; regenerated policies may differ.
+
+\subsection{Opportunity aggregation and cost accounting}
+For screen $s$, let $\mathcal E_s$ contain eligible opportunity events and $w_e$ their population or vehicle weights. With $H_s$ observed hours, campaign duration $D$ days, and share of time $\alpha_s\in[0,1]$,
+\begin{equation}
+O_s=\sum_{e\in\mathcal E_s}w_e,\qquad \widehat I_s=O_s\frac{24}{H_s}D\alpha_s.
+\label{eq:impression}
+\end{equation}
+The final workflow requires $H_s=24$. Equation~\eqref{eq:impression} assumes linear day-to-day extension and proportional SOT scaling. Its output is cumulative opportunities, not unique people; repeated encounters and cross-screen overlap are not deduplicated. This distinction follows the need for explicit metric definitions~\cite{mrc2025}, without asserting MRC compliance.
+
+Let $c_s^0$ be source CPM, $m$ markup, $x_s$ and $x_B$ USD per unit of source and budget currency, and $\delta$ the DSP fee rate. Converted CPM and spending are
+\begin{equation}
+c_s=c_s^0(1+m)\frac{x_s}{x_B},\quad M_s=\frac{\widehat I_s c_s}{1000},\quad A_s\simeq M_s(1+\delta),\quad \bar A_s=\frac{A_s}{D}.
+\label{eq:cost}
+\end{equation}
+$A_s$ includes media and DSP expenditure; $\bar A_s$ is its daily average, not a guaranteed supplier daily rental. Cent rounding can introduce a reserve. Separate execution costs are accounted for in the overall budget.
+
+\subsection{Scoring and constrained allocation}
+Seven normalized dimensions---exposure, favorability, interest, visibility, location, market fit, and cost---define $S_s=\sum_{k=1}^{7}\omega_k z_{s,k}$, where $\sum_k\omega_k=1$ and $z_{s,k}\in[0,100]$. Missing dimensions use a neutral ranking prior, not measured evidence. Under the effectiveness objective, $u_s=S_s/100$ and allocation weights are
+\begin{equation}
+v_s=\frac{\max\{\varepsilon,u_s/\max(0.01,c_s(1+\delta))\}}{1+\lambda(n_{g(s)}-1)},\qquad \varepsilon=10^{-6}.
+\end{equation}
+$n_{g(s)}$ counts candidates in an allocation grid cell; $\lambda$ penalizes concentration. With budget $B$, per-screen fraction limit $\rho$, execution cost $E_s$, and full-SOT cost $C_s^{\rm full}$,
+\begin{equation}
+0\leq A_s\leq\min\{\alpha_{\max}C_s^{\rm full},\max(0,\rho B-E_s)\},\qquad
+\sum_s A_s+\sum_{s:A_s>0}E_s\leq B.
+\end{equation}
+The allocator seeds eligible screens and redistributes remaining funds by weight until constraints bind. Unlike a solver with established optimality conditions~\cite{boyd2004}, this heuristic provides no global optimum certificate; $\alpha_s=A_s/C_s^{\rm full}$ must still satisfy actual supplier buying rules.
+
+\newpage
+\section{Results}
+\subsection{Saved application case}
+The evaluation uses the repository's saved aggregate and per-screen results~\cite{project}, captured on 27 November 2026. It is a descriptive application case, not a new experiment or a held-out predictive benchmark. No model training, train/test split, or measured outcome labels are involved. The inventory contains 144 eligible screens, all with direct simulation coverage; 139 have direct creative-response scores. No screen has calibrated financial-return evidence.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.76\linewidth]{figures/simulation-scenes.png}
+\caption{Application capture of two location-specific scenes with synchronized daily playback. Rendered agents and traffic represent a simulation; the player does not determine batch completion.}
+\label{fig:simulation}
+\end{figure}
+
+Each strategy uses the same USD~10,000 budget and 30-day planning horizon. Exposure efficiency emphasizes exposure and cost; audience interest emphasizes interest, favorability, and market fit; regional dispersion increases the penalty on concentrated inventory cells. Strategy switching recalculates allocations without requiring another full-day simulation.
+
+\begin{table}[ht]
+\centering\small
+\caption{Saved campaign-period results. All strategies allocate USD~10,000 and fund 139 screens. Impressions are rounded for presentation.}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Strategy & Cumulative opportunities & CPM (USD) & Change vs. integrated\\\midrule
+Integrated recommendation & 1,029,742 & 9.71 & ---\\
+Exposure efficiency & 1,014,841 & 9.85 & $-1.45\%$\\
+Audience interest & 1,000,774 & 9.99 & $-2.81\%$\\
+Regional dispersion & 1,030,606 & 9.70 & $+0.08\%$\\\bottomrule
+\end{tabular}
+\label{tab:results}
+\end{table}
+
+The plan-level metric is expenditure-weighted rather than an arithmetic mean of screen CPMs:
+\begin{equation}
+\mathrm{CPM}_{\rm plan}=1000\frac{\sum_s A_s}{\sum_s\widehat I_s},\qquad
+\Delta_j=100\!\left(\frac{\widehat I_j}{\widehat I_{\rm integrated}}-1\right)\%.
+\end{equation}
+Regional dispersion yields approximately 864 more opportunities than the integrated plan in this snapshot. The exposure-priority strategy does not maximize total impressions: weights, seed allocations, and screen capacities jointly determine the feasible result. The differences are descriptive; one saved run provides no basis for significance tests or claims of superiority across campaigns.
+
+\subsection{Arithmetic check and operational acceptance}
+For $O_s=200{,}000$ daily opportunities, $D=30$, and $\alpha_s=0.002$, Equation~\eqref{eq:impression} gives 12,000 campaign opportunities. At USD~10 CPM and a 10\% DSP fee, media spending is USD~120, DSP cost USD~12, total USD~132, and the daily average USD~4.40. This is a calculation example, not a supplier quote.
+
+Operational acceptance checks are concrete: match imported and processed screen counts; validate all 24 rounds in the current batch; reconcile period, currency, SOT, and fee calculations; and confirm that the exported \emph{Proposal} matches the selected strategy. Investment-ranking and return-scenario sheets describe the integrated strategy and must not be reconciled as though every sheet represented the selected alternative.
+
+\newpage
+\small
+\section{Discussion}
+\subsection{Interpretation and limits}
+The operational contribution is evidence continuity: screen identifiers connect inventory, location, simulation, allocation, and quotation. Full-day batch checks prevent preview scenes or stale inputs from becoming current evidence. Local policy execution reduces repeated model interactions, but no end-to-end benchmark is available; a fixed runtime speedup is not established.
+
+Behavioral plausibility is not empirical validation~\cite{windrum2007}. Profiles, routes, attention parameters, and traffic weights require calibration. One-day linear extension omits weather, weekends, and longer-term fatigue. Spatial penalties do not measure audience overlap, and these outputs do not establish MRC-qualified audience counts~\cite{mrc2025}. ODD-style documentation of entities, schedules, and assumptions would improve replication~\cite{grimm2020}; repeated runs and field measurements are still needed.
+
+\subsection{Financial interpretation and validation}
+Advertising return can be difficult to estimate precisely even in large experiments~\cite{lewis2015}. Observational approaches may disagree with randomized estimates~\cite{gordon2019}; neither an attention score nor a simulation alone identifies incremental sales. With orders per thousand opportunities $r_s$, attribution factor $\gamma$, order value $V$, margin $\mu$, and total cost $C$, scenario accounting gives
+\begin{equation}
+\Delta Q=\gamma\sum_s\frac{\widehat I_s}{1000}r_s,\quad
+\Delta R=V\Delta Q,\quad
+\mathrm{ROI}=\frac{\mu\Delta R-C}{C},\quad
+\mathrm{ROAS}=\frac{\Delta R}{C}.
+\end{equation}
+For treatment and control order counts $Q^T,Q^C$ and exposures $I^T,I^C$, a descriptive incremental rate is
+\begin{equation}
+r_s^{\Delta}=1000\left(\frac{Q_s^T}{I_s^T}-\frac{Q_s^C}{I_s^C}\right).
+\end{equation}
+Using $r_s^\Delta$ requires $\gamma=1$ to avoid double attribution. This difference is not automatically causal: comparability, exposure definitions, attribution windows, and uncertainty must be addressed~\cite{gordon2019,lewis2015}. A pilot should audit locations and buying constraints, calibrate traffic against observations, and test outcomes with suitable controls before expansion.
+
+\section{Conclusion}
+The system connects a 144-screen simulation batch to explicit opportunity, cost, and allocation calculations. The saved case demonstrates workflow feasibility, not established predictive accuracy, runtime gains, or commercial lift. Field calibration and controlled outcome evaluation are the next validation steps.
+
+\section*{Declarations}
+\small
+\textbf{Authorship and disclosures:} Minghao LI is the named project author; contribution roles, acknowledgments, funding, and competing interests require author confirmation.
+\textbf{Data:} Saved results are in \texttt{project-page/dist/assets/results.json}; runtime records are not bundled~\cite{project}.
+\textbf{Consent:} No new participant study is reported.
+\textbf{Generative AI:} AI assisted manuscript drafting and generates system policies; author review is required before submission.
+
+\begin{thebibliography}{10}\footnotesize
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{mrc2025} Media Rating Council. \emph{Out-of-Home Measurement Standards: Phase 1 \& 2 Combined}. Final, Dec. 2025. \href{https://mediaratingcouncil.org/sites/default/files/Standards/MRC\%20OOH\%20Standards\%20Combined_FINAL.pdf}{Official standard}.
+\bibitem{ha2018} D. Ha and J. Schmidhuber. World Models. \emph{arXiv:1803.10122}, 2018. \href{https://arxiv.org/abs/1803.10122}{doi:10.48550/arXiv.1803.10122}.
+\bibitem{park2023} J. S. Park et al. Generative Agents: Interactive Simulacra of Human Behavior. \emph{arXiv:2304.03442}, 2023. \href{https://arxiv.org/abs/2304.03442}{doi:10.48550/arXiv.2304.03442}.
+\bibitem{park2024} J. S. Park et al. Generative Agent Simulations of 1,000 People. \emph{arXiv:2411.10109}, 2024. \href{https://arxiv.org/abs/2411.10109}{doi:10.48550/arXiv.2411.10109}.
+\bibitem{grimm2020} V. Grimm et al. The ODD Protocol for Describing Agent-Based and Other Simulation Models: A Second Update to Improve Clarity, Replication, and Structural Realism. \emph{JASSS}, 23(2):7, 2020. \href{https://doi.org/10.18564/jasss.4259}{doi:10.18564/jasss.4259}.
+\bibitem{windrum2007} P. Windrum, G. Fagiolo, and A. Moneta. Empirical Validation of Agent-Based Models: Alternatives and Prospects. \emph{JASSS}, 10(2):8, 2007. \href{https://www.jasss.org/10/2/8.html}{Publisher full text}.
+\bibitem{project} M. Li. AI-Native pDOOH Worlds Model: implementation and saved planning results. Repository, accessed 29 Nov. 2026. \url{https://github.com/SuleynanAuir/AI-Native-pDOOH-Worlds-Model}.
+\bibitem{boyd2004} S. Boyd and L. Vandenberghe. \emph{Convex Optimization}. Cambridge University Press, 2004. \href{https://www.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf}{Author-hosted text}.
+\bibitem{lewis2015} R. A. Lewis and J. M. Rao. The Unfavorable Economics of Measuring the Returns to Advertising. \emph{Quarterly Journal of Economics}, 130(4):1941--1973, 2015. \href{https://doi.org/10.1093/qje/qjv023}{doi:10.1093/qje/qjv023}.
+\bibitem{gordon2019} B. R. Gordon, F. Zettelmeyer, N. Bhargava, and D. Chapsky. A Comparison of Approaches to Advertising Measurement: Evidence from Big Field Experiments at Facebook. \emph{Marketing Science}, 38(2):193--225, 2019. \href{https://doi.org/10.1287/mksc.2018.1135}{doi:10.1287/mksc.2018.1135}.
+\end{thebibliography}
+\end{document}

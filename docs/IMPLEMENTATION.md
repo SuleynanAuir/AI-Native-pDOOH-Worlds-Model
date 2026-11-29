@@ -1,4 +1,4 @@
-> 本文包含历次本地验收记录。GitHub 仅提交最新 `output/modal-ui/` 界面示例；其他 `output/` 链接需在本地运行后查看。快速启动见 [README.md](../README.md)。
+> 本文为历史实现与验收记录。发布截图保留于 `output/modal-ui/`；其他历史 `output/` 产物已校验并压缩到本地 `output/archive/legacy-ui-evidence.zip`（不提交 Git）。从仓库根目录解压可恢复原路径。当前使用说明见 [README.md](../README.md)，最终报告见 [reports](../reports/README.md)。
 
 # AI-Native pDOOH Screen Planning
 
